@@ -11,33 +11,30 @@ export class UsersService {
     private userRepository: Repository<User>,
   ) {}
 
-  // ✅ REGISTER
-  async create(email: string, password: string) {
+  // REGISTER
+  async create(email: string, password: string): Promise<User> {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = this.userRepository.create({
       email,
       password: hashedPassword,
+      role: 'USER',
     });
 
     return this.userRepository.save(user);
   }
 
-  // ✅ LOGIN VALIDATION (PASTE THIS BELOW create)
+  // VALIDATE USER (IMPORTANT)
   async validateUser(email: string, password: string) {
     const user = await this.userRepository.findOne({
       where: { email },
     });
 
-    if (!user) {
-      return null;
-    }
+    if (!user) return null;
 
     const isMatch = await bcrypt.compare(password, user.password);
 
-    if (!isMatch) {
-      return null;
-    }
+    if (!isMatch) return null;
 
     return user;
   }
